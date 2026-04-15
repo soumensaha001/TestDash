@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-gray-950 text-gray-100;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-gray-900;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-600 rounded;
+}
+
+.metric-card {
+  @apply bg-gray-800 rounded-xl p-4 border border-gray-700;
+}
+
+.section-title {
+  @apply text-lg font-semibold text-gray-100 mb-4;
+}
+
+.badge-positive { @apply bg-green-900 text-green-300 text-xs px-2 py-0.5 rounded-full; }
+.badge-negative { @apply bg-red-900 text-red-300 text-xs px-2 py-0.5 rounded-full; }
+.badge-edge     { @apply bg-yellow-900 text-yellow-300 text-xs px-2 py-0.5 rounded-full; }
+.badge-security { @apply bg-purple-900 text-purple-300 text-xs px-2 py-0.5 rounded-full; }

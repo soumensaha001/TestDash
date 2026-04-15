@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TestDash — Architecture Diagram</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0f1117;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    padding: 32px;
+    min-height: 100vh;
+  }
+  h1 {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 36px;
+  }
+
+  /* ── LEGEND ─────────────────────────────────────── */
+  .legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+  }
+
+  /* ── LAYOUT ──────────────────────────────────────── */
+  .diagram {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr 200px;
+    grid-template-rows: auto auto auto auto auto;
+    gap: 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  /* ── CARD BASE ───────────────────────────────────── */
+  .card {
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid;
+    position: relative;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-title .icon { font-size: 14px; }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 3px 2px;
+  }
+  .port-badge {
+    position: absolute;
+    top: 10px; right: 12px;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: #1e293b;
+    color: #64748b;
+    border: 1px solid #334155;
+  }
+
+  /* ── COLOR THEMES ────────────────────────────────── */
+  /* Blue — Frontend */
+  .blue { background: #0f1f38; border-color: #1d4ed8; }
+  .blue .card-title { color: #60a5fa; }
+  .blue .pill { background: #1e3a5f; color: #93c5fd; }
+
+  /* Purple — Backend */
+  .purple { background: #1a0f38; border-color: #7c3aed; }
+  .purple .card-title { color: #c084fc; }
+  .purple .pill { background: #2e1a5f; color: #d8b4fe; }
+
+  /* Emerald — Sample API */
+  .emerald { background: #0a1f18; border-color: #059669; }
+  .emerald .card-title { color: #34d399; }
+  .emerald .pill { background: #0d2e22; color: #6ee7b7; }
+
+  /* Amber — Sample Model */
+  .amber { background: #1f1700; border-color: #d97706; }
+  .amber .card-title { color: #fbbf24; }
+  .amber .pill { background: #2e2000; color: #fde68a; }
+
+  /* Red — Microservices */
+  .red { background: #1f0a0a; border-color: #dc2626; }
+  .red .card-title { color: #f87171; }
+  .red .pill { background: #2d1010; color: #fca5a5; }
+
+  /* Gray — Docker */
+  .gray { background: #131820; border-color: #334155; }
+  .gray .card-title { color: #94a3b8; }
+  .gray .pill { background: #1e293b; color: #94a3b8; }
+
+  /* Cyan — User */
+  .cyan { background: #001f2e; border-color: #0891b2; }
+  .cyan .card-title { color: #22d3ee; }
+
+  /* ── ARROWS / CONNECTORS ─────────────────────────── */
+  .arrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    grid-column: 1 / -1;
+    padding: 4px 0;
+  }
+  .arrow-label {
+    font-size: 11px;
+    color: #475569;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .arrow-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #334155 30%, #334155 70%, transparent);
+    position: relative;
+    margin: 0 4px;
+  }
+  .arrow-line::after {
+    content: '▼';
+    position: absolute;
+    right: -4px;
+    top: -8px;
+    font-size: 10px;
+    color: #475569;
+  }
+
+  /* ── GRID PLACEMENT ──────────────────────────────── */
+  .user-row     { grid-column: 2 / 4; grid-row: 1; }
+  .arrow1       { grid-column: 2 / 4; grid-row: 2; }
+  .frontend     { grid-column: 2 / 4; grid-row: 3; }
+  .arrow2       { grid-column: 2 / 4; grid-row: 4; }
+  .backend      { grid-column: 2 / 4; grid-row: 5; }
+  .arrow3-left  { grid-column: 1;     grid-row: 5; }
+  .arrow3-right { grid-column: 4;     grid-row: 5; }
+  .sampleapi    { grid-column: 1;     grid-row: 6; }
+  .samplemodel  { grid-column: 4;     grid-row: 6; }
+  .arrow4       { grid-column: 2 / 4; grid-row: 6; }
+  .microsvcs    { grid-column: 2 / 4; grid-row: 7; }
+  .docker-row   { grid-column: 1 / -1; grid-row: 8; margin-top: 8px; }
+
+  /* ── INTERNAL GRID ───────────────────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .inner-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .inner-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+  .item {
+    font-size: 11px;
+    color: #94a3b8;
+    margin: 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .item::before { content: '▸'; font-size: 9px; opacity: 0.5; }
+
+  /* ── VERTICAL SIDE ARROWS ────────────────────────── */
+  .side-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 0;
+  }
+  .side-arrow-line {
+    width: 1px;
+    flex: 1;
+    min-height: 30px;
+    background: linear-gradient(180deg, transparent, #334155 50%, #334155);
+  }
+  .side-arrow-text {
+    font-size: 10px;
+    color: #475569;
+    text-align: center;
+    writing-mode: vertical-lr;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+  .side-arrow-head { font-size: 10px; color: #475569; }
+
+  /* ── USER BOX ────────────────────────────────────── */
+  .user-box {
+    text-align: center;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: 1px dashed #334155;
+    background: #0d1117;
+    color: #94a3b8;
+    font-size: 13px;
+  }
+  .user-emoji { font-size: 28px; display: block; margin-bottom: 4px; }
+
+  /* ── FLOW ARROWS (between sections) ─────────────── */
+  .flow-arrow {
+    text-align: center;
+    color: #475569;
+    font-size: 18px;
+    padding: 4px 0;
+  }
+  .flow-label {
+    font-size: 10px;
+    color: #475569;
+    display: block;
+  }
+
+  /* ── DOCKER COMPOSE WRAPPER ──────────────────────── */
+  .docker-wrap {
+    border: 1px dashed #334155;
+    border-radius: 14px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .docker-label {
+    font-size: 11px;
+    color: #475569;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .docker-container {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .docker-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ── DATA FLOW SECTION ───────────────────────────── */
+  .dataflow-section {
+    max-width: 1200px;
+    margin: 32px auto 0;
+  }
+  .dataflow-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .flows {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .flow-card {
+    background: #0d1117;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .flow-card-title {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .flow-step {
+    font-size: 11px;
+    color: #64748b;
+    display: flex;
+    gap: 6px;
+    margin: 5px 0;
+    align-items: flex-start;
+    line-height: 1.4;
+  }
+  .flow-step-num {
+    min-width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #1e293b;
+    color: #94a3b8;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .flow-arrow-inline { color: #334155; }
+</style>
+</head>
+<body>
+
+<h1>TestDash — System Architecture</h1>
+<p class="subtitle">Hackathon 2027 · Full-Stack AI + Cloud + API Testing Platform</p>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#1d4ed8"></div> Frontend (React)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div> Backend (FastAPI)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#059669"></div> Sample API (Target)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#d97706"></div> Sample Model (Target)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#dc2626"></div> Microservices (Chaos Targets)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#334155"></div> Docker Compose Network</div>
+</div>
+
+<!-- ══ MAIN DIAGRAM ══ -->
+<div class="diagram">
+
+  <!-- ROW 1: User -->
+  <div class="user-row">
+    <div class="user-box" style="max-width:340px;margin:0 auto;">
+      <span class="user-emoji">👤</span>
+      <strong>Demo User / Presenter</strong>
+      <div style="font-size:11px;margin-top:4px;color:#475569;">Browser at localhost:3000</div>
+    </div>
+  </div>
+
+  <!-- ROW 2: arrow down -->
+  <div class="arrow1" style="text-align:center;padding:6px 0;">
+    <div style="font-size:18px;color:#334155;">↕</div>
+    <div style="font-size:10px;color:#475569;">HTTP / REST · React Router</div>
+  </div>
+
+  <!-- ROW 3: Frontend -->
+  <div class="frontend card blue">
+    <div class="port-badge">:3000 / :80</div>
+    <div class="card-title"><span class="icon">⚛</span>Frontend — React 18 + Vite + Tailwind CSS</div>
+    <div class="two-col">
+      <div class="inner-box">
+        <div class="inner-title" style="color:#60a5fa;">Pages (5)</div>
+        <div class="item">SUT Explorer <span style="color:#475569;font-size:10px;">/sut</span></div>
+        <div class="item">AI Testing <span style="color:#475569;font-size:10px;">/ai</span></div>
+        <div class="item">Cloud Chaos <span style="color:#475569;font-size:10px;">/cloud</span></div>
+        <div class="item">API Testing <span style="color:#475569;font-size:10px;">/api</span></div>
+        <div class="item">Resilience Demo <span style="color:#475569;font-size:10px;">/resilience</span></div>
+      </div>
+      <div class="inner-box">
+        <div class="inner-title" style="color:#60a5fa;">Key Components</div>
+        <div class="item">Sidebar (nav + routing)</div>
+        <div class="item">apiClient.js (Axios)</div>
+        <div class="item">Compare mode (parallel eval)</div>
+        <div class="item">Animated topology diagram</div>
+        <div class="item">SHAP / ROC / confusion charts</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;">
+      <span class="pill" style="background:#1e1a3f;color:#a78bfa;">React Router v6</span>
+      <span class="pill" style="background:#1e1a3f;color:#a78bfa;">Recharts</span>
+      <span class="pill" style="background:#1e1a3f;color:#a78bfa;">Lucide Icons</span>
+      <span class="pill" style="background:#1e1a3f;color:#a78bfa;">CSS @keyframes animations</span>
+      <span class="pill" style="background:#1e1a3f;color:#a78bfa;">Tailwind CSS</span>
+    </div>
+  </div>
+
+  <!-- ROW 4: arrow down -->
+  <div class="arrow2" style="text-align:center;padding:6px 0;">
+    <div style="font-size:18px;color:#334155;">↕</div>
+    <div style="font-size:10px;color:#475569;">REST API · JSON · Axios · /api/v1/*</div>
+  </div>
+
+  <!-- ROW 5: Backend -->
+  <div class="backend card purple">
+    <div class="port-badge">:8000</div>
+    <div class="card-title"><span class="icon">⚡</span>Backend — FastAPI (Python 3.11)</div>
+    <div class="two-col">
+      <div class="inner-box">
+        <div class="inner-title" style="color:#c084fc;">Routers (3)</div>
+        <div class="item">ai_testing.py → /ai/*</div>
+        <div class="item">cloud_testing.py → /cloud/*</div>
+        <div class="item">api_testing.py → /apitesting/*</div>
+      </div>
+      <div class="inner-box">
+        <div class="inner-title" style="color:#c084fc;">Services (3)</div>
+        <div class="item">ai_evaluator.py</div>
+        <div class="item" style="padding-left:12px;font-size:10px;">accuracy · F1 · AUC · SHAP · fairness · adversarial · drift</div>
+        <div class="item">chaos_engine.py</div>
+        <div class="item" style="padding-left:12px;font-size:10px;">Docker SDK · fragile/resilient profiles · job tracking</div>
+        <div class="item">test_generator.py</div>
+        <div class="item" style="padding-left:12px;font-size:10px;">OpenAPI parser · deterministic MD5 IDs · 4 test categories</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;">
+      <span class="pill">scikit-learn</span>
+      <span class="pill">SHAP</span>
+      <span class="pill">Docker SDK</span>
+      <span class="pill">httpx</span>
+      <span class="pill">Pydantic v2</span>
+      <span class="pill">asyncio / threading</span>
+    </div>
+  </div>
+
+  <!-- SIDE arrows col 1 and 4 (row 5) -->
+  <div class="arrow3-left side-arrow">
+    <div style="font-size:10px;color:#475569;text-align:center;">API calls</div>
+    <div style="font-size:16px;color:#334155;">↕</div>
+    <div style="font-size:10px;color:#475569;text-align:center;">HTTP</div>
+  </div>
+  <div class="arrow3-right side-arrow">
+    <div style="font-size:10px;color:#475569;text-align:center;">API calls</div>
+    <div style="font-size:16px;color:#334155;">↕</div>
+    <div style="font-size:10px;color:#475569;text-align:center;">HTTP</div>
+  </div>
+
+  <!-- ROW 6 col 1: Sample API -->
+  <div class="sampleapi card emerald" style="grid-row:6;">
+    <div class="port-badge">:8002</div>
+    <div class="card-title"><span class="icon">📚</span>Sample API</div>
+    <div style="font-size:11px;color:#6ee7b7;margin-bottom:6px;">Bookstore (FastAPI)</div>
+    <div class="item">Authors CRUD</div>
+    <div class="item">Books CRUD</div>
+    <div class="item">Orders CRUD</div>
+    <div style="margin-top:8px;font-size:10px;color:#064e3b;background:#022c22;border-radius:6px;padding:5px 8px;">
+      Fixed seed IDs:<br>
+      <span style="color:#34d399;">author-orwell · book-1984</span>
+    </div>
+  </div>
+
+  <!-- ROW 6 col 4: Sample Model -->
+  <div class="samplemodel card amber" style="grid-row:6;">
+    <div class="port-badge">:8003</div>
+    <div class="card-title"><span class="icon">🤖</span>Sample Model</div>
+    <div style="font-size:11px;color:#fde68a;margin-bottom:6px;">Titanic Survival (FastAPI)</div>
+    <div class="item">RandomForestClassifier</div>
+    <div class="item">/models/bad/* (v1)</div>
+    <div class="item" style="padding-left:12px;font-size:10px;color:#78350f;">3 estimators · noisy labels · ~52% acc</div>
+    <div class="item">/models/good/* (v2)</div>
+    <div class="item" style="padding-left:12px;font-size:10px;color:#78350f;">100 estimators · clean · ~75% acc</div>
+  </div>
+
+  <!-- ROW 6 center: arrow down to microservices -->
+  <div class="arrow4" style="grid-column:2/4;grid-row:6;text-align:center;padding:8px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+    <div style="font-size:18px;color:#334155;">↕</div>
+    <div style="font-size:10px;color:#475569;">Docker SDK — kill / restart / network partition</div>
+  </div>
+
+  <!-- ROW 7: Microservices -->
+  <div class="microsvcs card red" style="grid-row:7;grid-column:2/4;">
+    <div class="card-title"><span class="icon">🔴</span>Microservices — Chaos Targets</div>
+    <div class="three-col">
+      <div class="inner-box">
+        <div class="inner-title" style="color:#f87171;">svc-users</div>
+        <div class="item">User registration</div>
+        <div class="item">Auth tokens</div>
+        <div class="item" style="color:#dc2626;font-size:10px;">Primary chaos target</div>
+      </div>
+      <div class="inner-box">
+        <div class="inner-title" style="color:#f87171;">svc-orders</div>
+        <div class="item">Order placement</div>
+        <div class="item">Order history</div>
+        <div class="item" style="color:#dc2626;font-size:10px;">Downstream dependency</div>
+      </div>
+      <div class="inner-box">
+        <div class="inner-title" style="color:#f87171;">svc-inventory</div>
+        <div class="item">Stock levels</div>
+        <div class="item">Item catalog</div>
+        <div class="item" style="color:#dc2626;font-size:10px;">Cascade failure demo</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;">
+      <span class="pill" style="background:#2d1010;color:#fca5a5;">kill_container</span>
+      <span class="pill" style="background:#2d1010;color:#fca5a5;">network_partition</span>
+      <span class="pill" style="background:#2d1010;color:#fca5a5;">cpu_stress</span>
+      <span class="pill" style="background:#2d1010;color:#fca5a5;">memory_leak</span>
+      <span class="pill" style="background:#2d1010;color:#fca5a5;">fragile profile → MTTR 45s</span>
+      <span class="pill" style="background:#2d1010;color:#fca5a5;">resilient profile → MTTR 3.2s</span>
+    </div>
+  </div>
+
+  <!-- ROW 8: Docker Compose -->
+  <div class="docker-row card gray">
+    <div class="card-title"><span class="icon">🐳</span>Docker Compose — Shared Network: testdash-net</div>
+    <div class="docker-wrap">
+      <span class="docker-label">Containers:</span>
+      <div class="docker-container"><div class="docker-dot" style="background:#1d4ed8"></div>frontend :3000</div>
+      <div class="docker-container"><div class="docker-dot" style="background:#7c3aed"></div>backend :8000</div>
+      <div class="docker-container"><div class="docker-dot" style="background:#059669"></div>sample-api :8002</div>
+      <div class="docker-container"><div class="docker-dot" style="background:#d97706"></div>sample-model :8003</div>
+      <div class="docker-container"><div class="docker-dot" style="background:#dc2626"></div>svc-users</div>
+      <div class="docker-container"><div class="docker-dot" style="background:#dc2626"></div>svc-orders</div>
+      <div class="docker-container"><div class="docker-dot" style="background:#dc2626"></div>svc-inventory</div>
+      <div style="flex:1; text-align:right; font-size:11px; color:#475569;">All services communicate via <code style="background:#1e293b;padding:1px 5px;border-radius:4px;">service-name:port</code> DNS within the Docker network</div>
+    </div>
+  </div>
+
+</div>
+<!-- ══ END MAIN DIAGRAM ══ -->
+
+
+<!-- ══ DATA FLOW SECTION ══ -->
+<div class="dataflow-section">
+  <div class="dataflow-title">Request / Data Flows — Per Feature</div>
+  <div class="flows">
+
+    <!-- AI Testing flow -->
+    <div class="flow-card">
+      <div class="flow-card-title" style="color:#c084fc;">🤖 AI Testing Flow</div>
+      <div class="flow-step"><div class="flow-step-num">1</div>User pastes model URL (sample-model:8003)</div>
+      <div class="flow-step"><div class="flow-step-num">2</div>Frontend POSTs to /api/v1/ai/evaluate</div>
+      <div class="flow-step"><div class="flow-step-num">3</div>ai_evaluator fetches /dataset from model server</div>
+      <div class="flow-step"><div class="flow-step-num">4</div>Computes: accuracy · F1 · AUC · SHAP · fairness · adversarial</div>
+      <div class="flow-step"><div class="flow-step-num">5</div>Returns 7-metric JSON + suggestions</div>
+      <div class="flow-step"><div class="flow-step-num">6</div>Compare mode: runs v1 + v2 in parallel via Promise.all</div>
+      <div class="flow-step"><div class="flow-step-num">7</div>Delta table shows metric improvements</div>
+    </div>
+
+    <!-- Cloud Chaos flow -->
+    <div class="flow-card">
+      <div class="flow-card-title" style="color:#60a5fa;">☁ Cloud Chaos Flow</div>
+      <div class="flow-step"><div class="flow-step-num">1</div>User selects service + experiment + profile</div>
+      <div class="flow-step"><div class="flow-step-num">2</div>POSTs to /api/v1/cloud/chaos</div>
+      <div class="flow-step"><div class="flow-step-num">3</div>chaos_engine spawns background thread</div>
+      <div class="flow-step"><div class="flow-step-num">4</div>Fragile: kills container → 45s MTTR · 87% avail</div>
+      <div class="flow-step"><div class="flow-step-num">5</div>Resilient: CB fires → auto-restart → 3.2s MTTR</div>
+      <div class="flow-step"><div class="flow-step-num">6</div>Frontend polls /cloud/job/{id} every 2s</div>
+      <div class="flow-step"><div class="flow-step-num">7</div>Timeline events stream in progressively</div>
+    </div>
+
+    <!-- API Testing flow -->
+    <div class="flow-card">
+      <div class="flow-card-title" style="color:#34d399;">📋 API Testing Flow</div>
+      <div class="flow-step"><div class="flow-step-num">1</div>User provides OpenAPI spec URL</div>
+      <div class="flow-step"><div class="flow-step-num">2</div>POST /apitesting/generate → parses spec</div>
+      <div class="flow-step"><div class="flow-step-num">3</div>test_generator builds 75 tests: positive · negative · edge · security</div>
+      <div class="flow-step"><div class="flow-step-num">4</div>Deterministic MD5 IDs (stable across calls)</div>
+      <div class="flow-step"><div class="flow-step-num">5</div>User selects subset → POST /apitesting/execute</div>
+      <div class="flow-step"><div class="flow-step-num">6</div>Each test fires real HTTP request to sample-api</div>
+      <div class="flow-step"><div class="flow-step-num">7</div>Results: 81.3% pass · 14 SECURITY FINDINGs</div>
+    </div>
+
+    <!-- Resilience Demo flow -->
+    <div class="flow-card">
+      <div class="flow-card-title" style="color:#fb923c;">⚡ Resilience Demo Flow</div>
+      <div class="flow-step"><div class="flow-step-num">1</div>User clicks Fragile Demo / Resilient Demo</div>
+      <div class="flow-step"><div class="flow-step-num">2</div>Phase-driven state machine (setTimeout scheduler)</div>
+      <div class="flow-step"><div class="flow-step-num">3</div>Topology nodes change color: healthy→chaos→down→recovered</div>
+      <div class="flow-step"><div class="flow-step-num">4</div>CSS @keyframes animate request particles through pipes</div>
+      <div class="flow-step"><div class="flow-step-num">5</div>Stall particles = blocked traffic</div>
+      <div class="flow-step"><div class="flow-step-num">6</div>10 user emoji icons turn from 😊 to ❌ on cascade</div>
+      <div class="flow-step"><div class="flow-step-num">7</div>Compare Both: runs side-by-side with ComparisonPanel</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ TECH STACK FOOTER ══ -->
+<div style="max-width:1200px;margin:32px auto 0;padding-top:20px;border-top:1px solid #1e293b;display:flex;gap:32px;flex-wrap:wrap;">
+  <div>
+    <div style="font-size:11px;color:#475569;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Frontend Stack</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">React 18</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">Vite</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">TailwindCSS</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">Recharts</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">Axios</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">Lucide React</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">React Router v6</span>
+    </div>
+  </div>
+  <div>
+    <div style="font-size:11px;color:#475569;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Backend Stack</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">Python 3.11</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">FastAPI</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">scikit-learn</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">SHAP</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">Docker SDK</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">Pydantic v2</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">httpx</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">Uvicorn</span>
+    </div>
+  </div>
+  <div>
+    <div style="font-size:11px;color:#475569;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Infrastructure</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">Docker Compose</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">Nginx (frontend proxy)</span>
+      <span style="background:#1e293b;color:#94a3b8;padding:3px 8px;border-radius:6px;font-size:11px;">testdash-net bridge network</span>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center;margin-top:24px;font-size:11px;color:#334155;">
+  TestDash · Hackathon 2027 · Generated 2026-04-15
+</div>
+
+</body>
+</html>
